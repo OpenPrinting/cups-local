@@ -668,7 +668,14 @@ create_dest(const char    *printer,	// I - Printer name
   response = cupsDoRequest(http, request, "/ipp/system");
 
   if (cupsGetError() == IPP_STATUS_OK && (xri_uri = ippFindAttribute(response, "printer-xri-supported/xri-uri", IPP_TAG_URI)) != NULL)
-    dest = cupsGetDestWithURI(printer, ippGetString(xri_uri, 0, NULL));
+  {
+    const char	*printer_uri = ippGetString(xri_uri, 0, NULL); // URI of the printer we just created
+
+    if ((dest = cupsGetDestWithURI(printer, printer_uri)) != NULL)
+    {
+      dest->num_options = cupsAddOption("printer-uri-supported", printer_uri, dest->num_options, &dest->options);
+    }
+  }
   else
     cupsLangPrintf(stderr, _("lpstat: Unable to create printer '%s': %s"), printer, cupsGetErrorString());
 
