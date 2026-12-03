@@ -91,7 +91,7 @@ main(int  argc,			// I - Number of command-line arguments
 		name = argv[i];
 	      }
 
-	      if ((instance = strchr(name, '/')) != NULL)
+	      if ((instance = (char *)strchr(name, '/')) != NULL)
 		*instance = '\0';
 
 	      if ((dest = cupsGetNamedDest(CUPS_HTTP_DEFAULT, name, NULL)) == NULL)
