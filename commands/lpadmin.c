@@ -660,15 +660,22 @@ create_dest(const char    *printer,	// I - Printer name
   ippAddString(request, IPP_TAG_OPERATION, IPP_TAG_URI, "system-uri", NULL, system_uri);
   ippAddString(request, IPP_TAG_OPERATION, IPP_TAG_NAME, "requesting-user-name", NULL, cupsGetUser());
   ippAddString(request, IPP_TAG_OPERATION, IPP_CONST_TAG(IPP_TAG_KEYWORD), "printer-service-type", NULL, "print");
+  ippAddString(request, IPP_TAG_OPERATION, IPP_TAG_URI, "smi55357-device-uri", NULL, device_uri);
+  ippAddString(request, IPP_TAG_OPERATION, IPP_TAG_KEYWORD, "smi55357-driver", NULL, driver);
   ippAddString(request, IPP_TAG_PRINTER, IPP_TAG_NAME, "printer-name", NULL, printer);
-  ippAddString(request, IPP_TAG_PRINTER, IPP_TAG_KEYWORD, "smi55357-device-type", NULL, driver);
-  ippAddString(request, IPP_TAG_PRINTER, IPP_TAG_URI, "smi55357-device-uri", NULL, device_uri);
   cupsEncodeOptions(request, num_options, options, IPP_TAG_PRINTER);
 
   response = cupsDoRequest(http, request, "/ipp/system");
 
   if (cupsGetError() == IPP_STATUS_OK && (xri_uri = ippFindAttribute(response, "printer-xri-supported/xri-uri", IPP_TAG_URI)) != NULL)
-    dest = cupsGetDestWithURI(printer, ippGetString(xri_uri, 0, NULL));
+  {
+    const char	*printer_uri = ippGetString(xri_uri, 0, NULL); // URI of the printer we just created
+
+    if ((dest = cupsGetDestWithURI(printer, printer_uri)) != NULL)
+    {
+      dest->num_options = cupsAddOption("printer-uri-supported", printer_uri, dest->num_options, &dest->options);
+    }
+  }
   else
     cupsLangPrintf(stderr, _("lpstat: Unable to create printer '%s': %s"), printer, cupsGetErrorString());
 
