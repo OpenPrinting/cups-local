@@ -15,7 +15,6 @@ include ../Makedefs
 
 DOCFILES	=	\
 			cancel.html \
-			client.conf.html \
 			cups.html \
 			cups.png \
 			cupsaccept.html \

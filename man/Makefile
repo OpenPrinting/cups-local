@@ -23,8 +23,6 @@ MAN1	=	\
 		lpr.1 \
 		lprm.1 \
 		lpstat.1
-MAN5	=	\
-		client.conf.5
 MAN8	=	\
 		cupsaccept.8 \
 		cupsenable.8 \
@@ -71,11 +69,6 @@ install:
 	for file in $(MAN1); do \
 		$(INSTALL_MAN) $$file $(BUILDROOT)$(mandir)/man1; \
 	done
-	echo "Installing man pages in $(BUILDROOT)$(mandir)/man5..."
-	$(INSTALL_DIR) -m 755 $(BUILDROOT)$(mandir)/man5
-	for file in $(MAN5); do \
-		$(INSTALL_MAN) $$file $(BUILDROOT)$(mandir)/man5; \
-	done
 	echo "Installing man pages in $(BUILDROOT)$(mandir)/man8..."
 	$(INSTALL_DIR) -m 755 $(BUILDROOT)$(mandir)/man8
 	for file in $(MAN8); do \
@@ -93,11 +86,6 @@ uninstall:
 		$(RM) $(BUILDROOT)$(mandir)/man1/$$file; \
 	done
 	-$(RMDIR) $(BUILDROOT)$(mandir)/man1
-	echo "Uninstalling man pages from $(BUILDROOT)$(mandir)/man5..."
-	for file in $(MAN5); do \
-		$(RM) $(BUILDROOT)$(mandir)/man5/$$file; \
-	done
-	-$(RMDIR) $(BUILDROOT)$(mandir)/man5
 	echo "Uninstalling man pages from $(BUILDROOT)$(mandir)/man8..."
 	for file in $(MAN8); do \
 		$(RM) $(BUILDROOT)$(mandir)/man8/$$file; \
@@ -121,10 +109,6 @@ html:
 	for file in $(MAN1); do \
 		echo "    $$file..."; \
 		mantohtml --css man.css $$file >../doc/`basename $$file .1`.html; \
-	done
-	for file in $(MAN5); do \
-		echo "    $$file..."; \
-		mantohtml --css man.css $$file >../doc/`basename $$file .5`.html; \
 	done
 	for file in $(MAN8); do \
 		echo "    $$file..."; \
